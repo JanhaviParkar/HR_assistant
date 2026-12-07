@@ -30,6 +30,8 @@ _GROUPS = [
     ("floating", "optional"),
     ("compensatory", "comp", "compoff"),
     ("grade", "level", "band"),
+    ("ram", "memory"),
+    ("developer", "engineer", "programmer", "coder"),
 ]
 
 

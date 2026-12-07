@@ -20,7 +20,7 @@ for it in items:
     covered_n += 1
     num = re.search(r"\b([A-Z]\.\d+|\d+\.\d+)\b", got["section"] or "")
     ok_sec = bool(num) and num.group(1) == it["section"]
-    ok_fact = all(re.search(rf"\b{re.escape(f)}\b", simple) for f in it["must_include"])
+    ok_fact = all(re.search(rf"\b{re.escape(f.lower())}\b", simple) for f in it["must_include"])
     sect += ok_sec
     fact += ok_fact
     wrong_refuse += got["section"] is None

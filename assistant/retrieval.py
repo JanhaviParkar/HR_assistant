@@ -42,27 +42,30 @@ def split_units(body: str) -> list[str]:
     return units
 
 
-def make_section(sid: str, title: str, body: str) -> Section:
+def make_section(sid: str, title: str, body: str, chapter: str = "") -> Section:
     counts = Counter(content_tokens(body))
     for token in content_tokens(title):
         counts[token] += TITLE_WEIGHT
+    for token in content_tokens(re.sub(r"^\d+\.\s*", "", chapter)):   # chapter title = light context
+        counts[token] += 1
     return Section(sid, title, split_units(body), counts, sum(counts.values()))
 
 
 def parse_sections(text: str) -> list[Section]:
     """Every '### x.y Title' section. Appendix A (superseded policies) is left out on purpose."""
     raw: list[list | None] = []
+    chapter = ""
     for line in text.splitlines():
         match = HEADING.match(line)
         if line.startswith("## "):
+            chapter = line[3:].strip()
             raw.append(None)                      # chapter heading: its intro is not a section
         elif match:
-            raw.append([match[1], match[2], []])
+            raw.append([match[1], match[2], [], chapter])
         elif raw and raw[-1] is not None:
             raw[-1][2].append(line)
-    return [make_section(r[0], r[1], "\n".join(r[2]).strip())
+    return [make_section(r[0], r[1], "\n".join(r[2]).strip(), r[3])
             for r in raw if r is not None and not r[0].startswith("A.")]
-
 
 class Index:
     def __init__(self, sections: list[Section]):

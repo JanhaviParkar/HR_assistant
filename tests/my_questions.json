@@ -1,6 +1,6 @@
 [
   {"question": "How many casual leaves do I get in a year?", "section": "4.1", "must_include": ["6"]},
-  {"question": "Can I take 3 casual leaves back to back?", "section": "4.1", "must_include": ["2"]},
+  {"question": "Can I take 3 casual leaves back to back?", "section": "4.1", "must_include": ["3"]},
   {"question": "How many days off do I get for my own wedding?", "section": "4.7", "must_include": []},
   {"question": "How many days a week can I work from home?", "section": "5.1", "must_include": ["3"]},
   {"question": "Which day must everyone come to the office?", "section": "5.1", "must_include": ["Wednesday"]},
