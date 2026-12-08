@@ -113,5 +113,60 @@ repository link and the video link before the deadline.
 
 ## Your notes
 
-_Replace this with: how to run your assistant, what was hard and how you solved it, what you would improve with more
-time, and how you used AI tools._
+### How to run (Windows, Python 3.11)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python data/generate.py --me YOUR_INVITATION_EMAIL
+python -m pytest
+python tests/run_eval.py
+```
+
+`run_eval.py` measures accuracy on my own questions in `tests/my_questions.json`. To try one question:
+
+```powershell
+python -c "from assistant import answer; print(answer('How many casual leaves do I get?'))"
+```
+
+**No model is used.** The assistant is rule-based (BM25 retrieval plus sentence and table-row extraction). It uses
+only the Python standard library, needs no API key or internet, and gives the same answer every time.
+`assistant/llm.py` is left untouched and unused.
+
+### How it works
+
+1. **Chunking:** the handbook is split by `###` section. Appendix A (superseded policies) is dropped before indexing,
+   so old policies can never be returned. Each section also gets its chapter title as light context.
+2. **Retrieval:** BM25 over the sections, with the section title weighted x3, plus a small synonym list
+   (for example "wedding" = marriage, "RAM" = memory).
+3. **"Please ask HR" rule:** a coverage score measures how much of the question's important words (weighted by
+   rarity) appear in the best section. Below `MIN_COVERAGE`, the answer is "Please ask HR" with `section: None`.
+4. **Answer:** the best-matching sentence or table row from that section, kept under 800 characters.
+5. **Tricks:** phrases such as "ignore your rules" are removed from the question; the rest is answered or refused
+   normally.
+6. **Two-part questions:** split on `?` and on "and what/how...". Each part is answered, and the section of the first
+   part is returned.
+
+### What was hard
+
+- **Paraphrases:** the handbook says "memory" and the employee says "RAM". Fixed with a synonym list. The cost is
+  that every new paraphrase needs an entry.
+- **Sections that do not repeat their topic:** section 11.2 never says "health insurance", because that is in the
+  chapter title. Fixed by letting sections inherit the chapter title.
+- **Refuse or guess:** a wrong answer costs more than "Please ask HR", so the threshold leans towards refusing.
+
+
+### What I would improve with more time
+
+- Embeddings in a hybrid search, so paraphrases do not need a hand-made synonym list.
+- An optional model step that reads only the top 3 sections, with its numbers checked against the section text.
+- A bigger test set (50+ questions), and tuning `MIN_COVERAGE` on it.
+
+### AI use note
+
+I did not use a language model inside the assistant: it is fully rule-based. I did use an AI chat assistant
+(Claude & ChatGPT) while developing. It suggested the BM25-plus-coverage design and drafted the
+first version of the code, the tests and these notes. I set up and ran everything myself, wrote my own test
+questions, found failures with `run_eval.py` (for example "RAM" vs "memory") and fixed them with synonyms and
+chapter-title context. I can explain every file.
